@@ -17,6 +17,8 @@ GitHub; here they are in English.
 
 ## [Unreleased]
 
+## [0.11.5] - 2026-12-25
+
 ### Changed
 - A film scan read with the infrared now saves only the photo, cleaned of its dust: the
   `…-infrarosso` file beside the 16-bit and RAW files is written only with the new
@@ -711,7 +713,8 @@ First version.
 - Texts with a run of spaces in the middle (note on RAW, on 16 bits and on the buttons in
   Windows); the button of the default folder uses the system's separator.
 
-[Unreleased]: https://github.com/MatteoDM/VetroScan/compare/v0.11.4...HEAD
+[Unreleased]: https://github.com/MatteoDM/VetroScan/compare/v0.11.5...HEAD
+[0.11.5]: https://github.com/MatteoDM/VetroScan/compare/v0.11.4...v0.11.5
 [0.11.4]: https://github.com/MatteoDM/VetroScan/compare/v0.11.3...v0.11.4
 [0.11.3]: https://github.com/MatteoDM/VetroScan/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/MatteoDM/VetroScan/compare/v0.11.1...v0.11.2
