@@ -2185,6 +2185,8 @@ enum Message {
     ScannerColour(bool),
     /// "Leggi l'infrarosso" (films it reads an infrared channel from).
     Infrared(bool),
+    /// "Salva anche l'infrarosso" (Preferenze).
+    SaveInfrared(bool),
     /// "Blocca la base": the base of the last strip becomes the roll's.
     LockBase,
     /// "Nuovo rullino": each strip measures its own base again.
@@ -2573,6 +2575,9 @@ struct App {
     custom_folder: Option<PathBuf>,
     document_name: String,
     photo_name: String,
+    /// Whether a page's infrared channel, when it has one, is saved beside its 16-bit and RAW
+    /// files; the dust it shows is taken out either way.
+    save_infrared: bool,
     /// What Scan, Copy and Instant Share do, per way of working.
     /// What the buttons do, by scanner model and way of working (button
     /// id → action key); a button not there does its default.
@@ -2761,6 +2766,7 @@ impl App {
                 custom_folder: (!stored.folder.is_empty()).then(|| PathBuf::from(&stored.folder)),
                 document_name: stored.document_name.clone(),
                 photo_name: stored.photo_name.clone(),
+                save_infrared: stored.save_infrared,
                 button_actions: stored.buttons.clone(),
                 measured: stored.stripes.clone(),
                 measuring: None,
@@ -4576,6 +4582,7 @@ impl App {
                 .unwrap_or_default(),
             document_name: self.document_name.clone(),
             photo_name: self.photo_name.clone(),
+            save_infrared: self.save_infrared,
             // For older versions: the HP 3770's buttons by position.
             document_buttons: self.legacy_button_keys(Kind::Document),
             photo_buttons: self.legacy_button_keys(Kind::Photo),
@@ -5004,7 +5011,9 @@ impl App {
                 &software(),
             )
             .map_err(|e| e.to_string())?;
-            page.save_infrared(&target)?;
+            if self.save_infrared {
+                page.save_infrared(&target)?;
+            }
         }
         Ok(if n == 1 {
             path.display().to_string()
@@ -5057,7 +5066,9 @@ impl App {
                 RawFormat::Dng => vetroscan_export::save_dng(&target, &raw),
             }
             .map_err(|e| e.to_string())?;
-            page.save_infrared(&target)?;
+            if self.save_infrared {
+                page.save_infrared(&target)?;
+            }
             written.push(target);
         }
         Ok(match written.as_slice() {
@@ -5342,6 +5353,7 @@ impl App {
                 self.custom_folder = None;
                 self.document_name = d.document_name;
                 self.photo_name = d.photo_name;
+                self.save_infrared = d.save_infrared;
                 self.button_actions.clear();
                 self.theme = ThemeChoice::System;
                 self.screen_choice = screen::Choice::Auto;
@@ -5478,6 +5490,7 @@ impl App {
             Message::KeepNegative(on) => self.settings_mut().keep_negative = on,
             Message::ScannerColour(on) => self.settings_mut().scanner_colour = on,
             Message::Infrared(on) => self.settings_mut().infrared = on,
+            Message::SaveInfrared(on) => self.save_infrared = on,
             Message::LockBase => {
                 let negatives = self.filming() && self.film_kind() == Film::Negative;
                 if let Some(base) = self.strip_base.filter(|_| negatives) {
@@ -8273,8 +8286,8 @@ impl App {
                                 "Una seconda lettura con la luce infrarossa, che passa la \
                                  pellicola ma non la polvere e i graffi: circa il doppio del \
                                  tempo. La polvere e i peli che mostra si tolgono dalla \
-                                 scansione; l'infrarosso si salva accanto ai file a 16 bit e \
-                                 RAW.",
+                                 scansione; se salvare anche l'infrarosso, accanto ai file a \
+                                 16 bit e RAW, si sceglie in Preferenze.",
                             ))
                             .size(11),
                         )
@@ -8897,6 +8910,30 @@ impl App {
         }
     }
 
+    /// "Salva anche l'infrarosso": where the scanner in use reads an infrared channel, or a page
+    /// open has one (its scanner unplugged since); nothing otherwise.
+    fn infrared_prefs(&self) -> Option<Element<'_, Message>> {
+        if self.caps.infrared.is_empty() && self.pages.iter().all(|p| p.infrared.is_none()) {
+            return None;
+        }
+        Some(
+            column![
+                heading(tr("Infrarosso")),
+                checkbox(self.save_infrared)
+                    .label(tr("Salva anche l'infrarosso"))
+                    .on_toggle(Message::SaveInfrared)
+                    .text_size(13),
+                text(tr(
+                    "Un file «-infrarosso» in più accanto a ogni foto a 16 bit o RAW letta \
+                     con l'infrarosso. Senza, si salva solo la foto, già pulita dalla polvere."
+                ))
+                .size(11),
+            ]
+            .spacing(10)
+            .into(),
+        )
+    }
+
     /// The preferences tied to functions of the scanner in use: which
     /// scanner (when there are several), its buttons, its lamp. Only what
     /// it has is shown.
@@ -9050,6 +9087,7 @@ impl App {
                 )],
             ))
             .size(12),
+            self.infrared_prefs(),
             self.scanner_prefs(),
             self.stripes_prefs(),
             heading(tr("Impostazioni")),

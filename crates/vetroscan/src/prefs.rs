@@ -199,6 +199,9 @@ pub struct Prefs {
     /// File names start with this, then date and time.
     pub document_name: String,
     pub photo_name: String,
+    /// Save the infrared channel, when a scan read one, beside its 16-bit and RAW files (absent:
+    /// no, only the photo; up to v0.11.4 it was always saved).
+    pub save_infrared: bool,
     /// What the Scan, Copy and Instant Share buttons of the HP Scanjet 3770
     /// do in each way of working (names of the actions; unknown names take
     /// the default). Before v0.2.0 the only record; now a copy of
@@ -238,6 +241,7 @@ impl Default for Prefs {
             folder: String::new(),
             document_name: "documento".into(),
             photo_name: "foto".into(),
+            save_infrared: false,
             document_buttons: vec![
                 "aggiungi-pagina".into(),
                 "rifai-ultima".into(),
@@ -580,8 +584,10 @@ mod tests {
                         "untouched": false, "adjust": {}}}"#;
         let p = serde_json::from_str::<Prefs>(old).unwrap().migrated();
         assert_eq!(p.film.infrared, None, "no infrared pass, as before");
+        assert!(!p.save_infrared, "only the photo saved");
         let mut chosen = p.clone();
         chosen.film.infrared = Some(true);
+        chosen.save_infrared = true;
         let text = serde_json::to_string(&chosen).unwrap();
         assert_eq!(serde_json::from_str::<Prefs>(&text).unwrap(), chosen);
     }

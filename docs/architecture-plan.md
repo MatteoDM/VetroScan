@@ -2190,7 +2190,8 @@ never run by us (step 12).
        biggest specks (108), and on slides Epson's changes in foliage we do not make (who is
        right is not known). **In the app** (Matteo's choice: the same tick): *Leggi
        l'infrarosso* takes the dust out of the scan before frames, development and saving; the
-       `-infrarosso` file is still saved; the result in `tasti.log`; e2e
+       `-infrarosso` file is still saved (since 25 December 2026 only with *Salva anche l'infrarosso*
+       in Preferenze, off by default: Matteo wants just the cleaned photo); the result in `tasti.log`; e2e
        `the_dust_the_infrared_shows_is_taken_out_of_the_scan` (the made-up dusty strip against
        the same scanner without dust, and without the tick).
        **Left**: the slides (half of Epson's changes: a pair of slide scans with and without

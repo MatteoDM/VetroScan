@@ -4233,7 +4233,8 @@ fn senza_elaborazioni_and_raw_files_say_what_their_numbers_are() {
 /// Digital ICE, the scanner that reads an infrared channel from negatives (at 600 and 1200
 /// dpi): "Leggi l'infrarosso" offered there only, off by default and remembered; asked for the
 /// frames when ticked (never for the preview, nor "Senza elaborazioni"); kept with each frame,
-/// one sample a pixel, dark on the strip's dust; saved beside each 16-bit file.
+/// one sample a pixel, dark on the strip's dust; saved beside each 16-bit and RAW file only with
+/// "Salva anche l'infrarosso" (Preferenze), off by default and remembered.
 #[test]
 fn the_infrared_is_offered_asked_kept_and_saved_where_the_scanner_reads_it() {
     use crate::{DeepFormat, Output};
@@ -4287,7 +4288,24 @@ fn the_infrared_is_offered_asked_kept_and_saved_where_the_scanner_reads_it() {
         darkest = darkest.min(sorted[0]);
     }
     assert!(darkest < clear / 2, "the dust dark: {darkest}");
-    // Saved beside each 16-bit file, with its name.
+    // Only the photos, unless asked in Preferenze: 16-bit and RAW.
+    assert!(!ui.app.prefs().save_infrared, "off by default");
+    for output in [
+        Output::Deep(DeepFormat::Tiff),
+        Output::Raw(crate::RawFormat::Dng),
+    ] {
+        let before = ui.saved();
+        ui.send(Message::Output(output));
+        ui.send(Message::Save);
+        let after = ui.saved();
+        let new: Vec<&String> = after.iter().filter(|n| !before.contains(n)).collect();
+        assert_eq!(new.len(), 2, "{new:?} {}", ui.app.note);
+        assert!(new.iter().all(|n| !n.contains("-infrarosso")), "{new:?}");
+    }
+    // Asked: beside each file, with its name.
+    ui.send(Message::Pane(crate::Pane::Prefs));
+    ui.click("Salva anche l'infrarosso");
+    assert!(ui.app.prefs().save_infrared);
     let before = ui.saved();
     ui.send(Message::Output(Output::Deep(DeepFormat::Png)));
     ui.send(Message::Save);
@@ -4303,11 +4321,14 @@ fn the_infrared_is_offered_asked_kept_and_saved_where_the_scanner_reads_it() {
         let stem = name.trim_end_matches("-infrarosso.png");
         assert!(new.iter().any(|n| n == &format!("{stem}.png")), "{new:?}");
     }
-    // Remembered: the app opened again keeps the tick.
+    // Remembered: the app opened again keeps both ticks.
     let mut reopened = Ui::with_scanners(vec![FakeScanner::with_infrared()]);
     reopened.click("Pellicola");
     reopened.send(Message::Dpi(600));
     assert!(reopened.app.request().infrared);
+    assert!(reopened.app.save_infrared);
+    reopened.send(Message::FactoryReset);
+    assert!(!reopened.app.save_infrared, "off from the factory");
 }
 
 /// "Leggi l'infrarosso" takes the dust it shows out of the scan: the dusty strip's first frame
@@ -4482,6 +4503,9 @@ fn no_infrared_where_the_scanner_reads_none() {
     ui.click("Pellicola");
     ui.send(Message::Dpi(600));
     assert!(!ui.shows("Leggi l'infrarosso"));
+    ui.send(Message::Pane(crate::Pane::Prefs));
+    assert!(!ui.shows("Salva anche l'infrarosso"));
+    ui.send(Message::Pane(crate::Pane::Scan));
     ui.send(Message::Infrared(true));
     assert!(!ui.app.request().infrared);
     ui.click("Scansiona foto");

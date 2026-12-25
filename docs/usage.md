@@ -155,13 +155,15 @@ in the preview, the lowest too: an area reaching the bottom of the holder loses 
 less (the infrared light reads further on in the lid, and only as far as Epson Scan
 was seen going). The scan then
 takes two whole passes, colours then infrared, about twice as long (two minutes for a frame at
-1200 dpi); the infrared, laid on the colours by the driver, is kept with each frame and saved
-beside it (`…-infrarosso`). Dust and hairs show dark in it, and VetroScan takes them out of the
-scan: light dust is divided by what it took (the grain under it stays), a speck or a hair that
+1200 dpi); the infrared, laid on the colours by the driver, is kept with each frame. Dust
+and hairs show dark in it, and VetroScan takes them out of the scan: light dust is divided by
+what it took (the grain under it stays), a speck or a hair that
 lets little through is filled from around it, in each colour where its shadow lies. What is not
 dust (the picture's edges, a hair out of focus) is left alone; a mark wider than a few tenths of
 a millimetre stays. While it is taken out, the progress card says *Pulizia della scansione* and
-the window stays free. To see what was found, open the `…-infrarosso` file beside the scan.
+the window stays free. Saving writes only the photo, cleaned; to see what was found, tick **Save
+the infrared too** in the [Preferences](#the-preferences) and open the `…-infrarosso` file
+saved beside the 16-bit or RAW one.
 It is for colour films and for chromogenic black and white ones (Ilford XP2, Kodak BW400CN,
 tried on the latter), as the tick's description says: a classic black and white film's picture
 is made of silver, which stops infrared as dust does, so there the removal may take parts of the
@@ -909,6 +911,9 @@ The fourth tab on the right. Every change is saved by itself.
   on the Epson 4490), as the note below the choice says. A scanner
   with its own timer switches the lamp off anyway, even if the app closes badly. Only for a
   scanner with a lamp.
+- **Infrared** (with a scanner that reads an infrared channel): **Save the infrared too**, off
+  by default, writes one more file, `…-infrarosso`, beside the 16-bit and RAW files of a scan
+  read with **Read the infrared**. Off, only the photo is saved, already cleaned of its dust.
 - **Settings**: says which file they are saved in; **Restore factory settings** puts
   everything back as at the first start (modes, folder, names, buttons, theme, lamp, screen
   colours). The saved presets stay.

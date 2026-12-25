@@ -17,6 +17,12 @@ GitHub; here they are in English.
 
 ## [Unreleased]
 
+### Changed
+- A film scan read with the infrared now saves only the photo, cleaned of its dust: the
+  `…-infrarosso` file beside the 16-bit and RAW files is written only with the new
+  **Preferences → Infrared → Save the infrared too**, off by default and remembered at the next
+  start. Shown with a scanner that reads an infrared channel.
+
 ## [0.11.4] - 2026-11-22
 
 ### Fixed
